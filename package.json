@@ -1,0 +1,25 @@
+{
+  "name": "@tactveil/solana",
+  "version": "0.1.0",
+  "description": "Tactveil Solana client: authorization message layout and instruction builder for the tactveil_authorization program.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@solana/web3.js": "1.99.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
