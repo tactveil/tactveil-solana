@@ -26,7 +26,7 @@ const [ed25519Ix, verifyIx] = buildVerifyInstructions(attestation);
 const tx = new Transaction().add(ed25519Ix, verifyIx, yourInstruction);
 ```
 
-The verifier program runs on Solana mainnet: [`8r79y1XKnW82jo5PoG8khtuMKCiq69Cj3qHJsP3p42SV`](https://explorer.solana.com/address/8r79y1XKnW82jo5PoG8khtuMKCiq69Cj3qHJsP3p42SV). Its source is [tactveil/tactveil-program](https://github.com/tactveil/tactveil-program).
+The verifier program is deployed on Solana mainnet with issuer initialization pending: [`8r79y1XKnW82jo5PoG8khtuMKCiq69Cj3qHJsP3p42SV`](https://explorer.solana.com/address/8r79y1XKnW82jo5PoG8khtuMKCiq69Cj3qHJsP3p42SV). Its source is [tactveil/tactveil-program](https://github.com/tactveil/tactveil-program).
 
 Docs: [tactveil.com/docs](https://tactveil.com/docs). Verify our live signing keys: [tactveil.com/verify](https://tactveil.com/verify).
 
