@@ -1,6 +1,6 @@
 {
   "name": "@tactveil/solana",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tactveil Solana client: authorization message layout and instruction builder for the tactveil_authorization program.",
   "license": "Apache-2.0",
   "type": "module",
@@ -11,6 +11,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "prepack": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && npm run build",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
