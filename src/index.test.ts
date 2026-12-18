@@ -5,6 +5,7 @@ import {
   CLUSTER_TAG,
   MESSAGE_LENGTH,
   VERIFY_AND_CONSUME_DISCRIMINATOR,
+  buildAttestationInstructions,
   buildAuthorizationMessage,
   buildVerifyInstructions,
   encodeVerifyAndConsumeData,
@@ -107,4 +108,19 @@ describe("buildVerifyInstructions", () => {
     expect(() => buildVerifyInstructions({ ...fields, issuerPublicKey: issuer.raw, signature: new Uint8Array(63) })).toThrow(/64 bytes/);
     expect(() => buildVerifyInstructions({ ...fields, issuerPublicKey: new Uint8Array(33), signature: new Uint8Array(64) })).toThrow(/32 bytes/);
   });
+});
+
+it("converts the API hex response and rejects inconsistent destinations and encoding", () => {
+  const message = Buffer.from(buildAuthorizationMessage(fields));
+  const issuer = issuerKeys();
+  const signature = sign(null, message, issuer.privateKey);
+  const att = {
+    programId: programId.toBase58(), clusterTag: fields.clusterTag, expiresAt, actionDigest,
+    nonce: Buffer.from(nonce).toString("hex"), message: message.toString("hex"),
+    issuerPublicKey: Buffer.from(issuer.raw).toString("hex"), signature: signature.toString("hex"),
+  };
+  expect(buildAttestationInstructions(att, fields)).toEqual(buildVerifyInstructions({ ...fields, issuerPublicKey: issuer.raw, signature }));
+  expect(() => buildAttestationInstructions(att, { ...fields, recipient: authority })).toThrow(/message mismatch/);
+  expect(() => buildAttestationInstructions(att, { ...fields, clusterTag: CLUSTER_TAG.mainnet })).toThrow(/cluster mismatch/);
+  expect(() => buildAttestationInstructions({ ...att, signature: att.signature + "zz" }, fields)).toThrow(/128 hex/);
 });

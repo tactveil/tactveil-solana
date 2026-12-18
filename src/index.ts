@@ -141,3 +141,30 @@ export function buildVerifyInstructions(input: VerifyInstructionsInput): [Transa
 
   return [ed25519Ix, verifyIx];
 }
+
+/** Wire format returned by TactveilServer.attestSolana(). */
+export type SolanaAttestation = Omit<AuthorizationFields, "authority" | "recipient"> & {
+  issuerPublicKey: string;
+  signature: string;
+  message: string;
+};
+
+/** Check the intended deployment and accounts before constructing the instruction pair. */
+export function buildAttestationInstructions(
+  attestation: SolanaAttestation,
+  expected: Pick<AuthorizationFields, "programId" | "clusterTag" | "authority" | "recipient">,
+): [TransactionInstruction, TransactionInstruction] {
+  if (!toPublicKey(expected.programId).equals(toPublicKey(attestation.programId)) || expected.clusterTag !== attestation.clusterTag) {
+    throw new Error("attestation program or cluster mismatch");
+  }
+  const fields = { ...attestation, authority: expected.authority, recipient: expected.recipient };
+  if (Buffer.from(buildAuthorizationMessage(fields)).toString("hex") !== attestation.message) {
+    throw new Error("attestation message mismatch");
+  }
+  if (!/^[0-9a-fA-F]{128}$/.test(attestation.signature)) throw new Error("signature must be 128 hex characters");
+  return buildVerifyInstructions({
+    ...fields,
+    issuerPublicKey: toBytes32(attestation.issuerPublicKey, "issuerPublicKey"),
+    signature: Buffer.from(attestation.signature, "hex"),
+  });
+}
